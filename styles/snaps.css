@@ -56,7 +56,7 @@
 .lb-exif{bottom:var(--space-lg);right:var(--space-lg)}
 .lb-exif .dot{opacity:.4;padding:0 4px}
 .lb-tools{position:absolute;top:var(--space-md);right:var(--space-md);display:flex;gap:var(--space-xs)}
-.lb-btn{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;color:#fff}
+.lb-btn{all:unset;pointer-events:auto;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;color:#fff}
 .lb-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .5))}
 .lb-prev,.lb-next{position:absolute;top:50%;translate:0 -50%;width:48px;height:96px}
 .lb-prev{left:0}.lb-next{right:0}
