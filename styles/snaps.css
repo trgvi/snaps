@@ -25,7 +25,7 @@
 /* Album page */
 .album-title{font:500 var(--text-heading)/var(--leading-heading) var(--font-sans);letter-spacing:var(--tracking-heading);margin:0 0 var(--space-lg)}
 .photos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-tight-gutter)}
-.photos button{all:unset;position:relative;display:block;overflow:hidden;cursor:zoom-in}
+.photos button{all:unset;position:relative;display:block;width:100%;overflow:hidden;cursor:zoom-in}
 .photos button:focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
 
 @media (max-width:1024px){.albums,.photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
