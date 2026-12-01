@@ -6,7 +6,8 @@ local LrFileUtils = import 'LrFileUtils'
 local LrPathUtils = import 'LrPathUtils'
 local LrView = import 'LrView'
 local Snaps = require 'Snaps'
-local log = Snaps.log
+local log = import 'LrLogger'('Snaps')
+log:enable('logfile')
 local bind = LrView.bind
 
 local provider = {
