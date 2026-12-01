@@ -109,15 +109,16 @@ end
 local function q(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
 Snaps.quote = q
 
--- Run a shell command; error with its output on failure.
+-- Run a shell command. Returns true, or false and the error text (no pcall needed: Lightroom cannot yield inside pcall).
 function Snaps.run(cmd)
   local log = LrFileUtils.chooseUniqueFileName(LrPathUtils.child(LrPathUtils.getStandardFilePath('temp'), 'snaps-log.txt'))
   local status = LrTasks.execute(cmd .. ' > ' .. q(log) .. ' 2>&1')
   local out = LrFileUtils.exists(log) and (LrFileUtils.readFile(log) or '') or ''
   LrFileUtils.delete(log)
   if status ~= 0 then
-    error('Skipun mistókst (' .. tostring(status) .. '):\n' .. cmd:sub(1, 200) .. '\n' .. out:sub(-600))
+    return false, 'Skipun mistókst (' .. tostring(status) .. '):\n' .. cmd:sub(1, 200) .. '\n' .. out:sub(-600)
   end
+  return true
 end
 
 function Snaps.rclonePath(settings)
@@ -125,24 +126,28 @@ function Snaps.rclonePath(settings)
   for _, p in ipairs(candidates) do
     if p and p ~= '' and LrFileUtils.exists(p) then return p end
   end
-  error('rclone fannst ekki. Settu slóðina í Snaps-stillingarnar (t.d. /usr/local/bin/rclone).')
+  return nil
 end
 
 -- rclone subcommand against the bucket path, e.g. Snaps.rclone(s, 'copy', localDir, 'albums/x')
 function Snaps.rclone(settings, sub, a, b)
+  local exe = Snaps.rclonePath(settings)
+  if not exe then return false, 'rclone fannst ekki. Settu slóðina í Snaps-stillingarnar (t.d. /usr/local/bin/rclone).' end
   local remote = (settings.remote or 'r2:snaps'):gsub('/+$', '')
-  local args = { q(Snaps.rclonePath(settings)), sub }
+  local args = { q(exe), sub }
   if b then args[#args + 1] = q(a); args[#args + 1] = q(remote .. '/' .. b)
   else args[#args + 1] = q(remote .. '/' .. a) end
   args[#args + 1] = '--s3-no-check-bucket --exclude .DS_Store'
-  Snaps.run(table.concat(args, ' '))
+  return Snaps.run(table.concat(args, ' '))
 end
 
 function Snaps.thumbs(fullPath, thumbDir, id)
   for _, w in ipairs(Snaps.THUMBS) do
     local out = LrPathUtils.child(thumbDir, id .. '-' .. w .. '.jpg')
-    Snaps.run('/usr/bin/sips -s format jpeg -s formatOptions 84 -Z ' .. w .. ' ' .. q(fullPath) .. ' --out ' .. q(out))
+    local ok, err = Snaps.run('/usr/bin/sips -s format jpeg -s formatOptions 84 -Z ' .. w .. ' ' .. q(fullPath) .. ' --out ' .. q(out))
+    if not ok then return false, err end
   end
+  return true
 end
 
 function Snaps.freshDir(name)

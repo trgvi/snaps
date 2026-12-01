@@ -5,7 +5,6 @@ local LrDialogs = import 'LrDialogs'
 local LrFileUtils = import 'LrFileUtils'
 local LrPathUtils = import 'LrPathUtils'
 local LrView = import 'LrView'
-local LrTasks = import 'LrTasks'
 local Snaps = require 'Snaps'
 local bind = LrView.bind
 
@@ -95,7 +94,7 @@ end
 local function uploadAlbumJson(settings, title, folder, photos)
   local dir = Snaps.freshDir('snaps-json-' .. folder)
   Snaps.writeFile(LrPathUtils.child(dir, 'album.json'), Snaps.albumJson(title, folder, photos))
-  Snaps.rclone(settings, 'copy', dir, 'albums/' .. folder)
+  return Snaps.rclone(settings, 'copy', dir, 'albums/' .. folder)
 end
 
 function provider.processRenderedPhotos(functionContext, exportContext)
@@ -119,7 +118,7 @@ function provider.processRenderedPhotos(functionContext, exportContext)
       local id = Snaps.photoId(rendition.photo)
       local full = LrPathUtils.child(fullDir, id .. '.jpg')
       local moved = LrFileUtils.copy(path, full)
-      local thumbOk, err = LrTasks.pcall(Snaps.thumbs, full, thumbDir, id)
+      local thumbOk, err = Snaps.thumbs(full, thumbDir, id)
       if moved and thumbOk then done[#done + 1] = { rendition = rendition, id = folder .. '/' .. id, photo = rendition.photo }
       else rendition:uploadFailed(err or 'Gat ekki afritað mynd.') end
       LrFileUtils.delete(path)
@@ -131,7 +130,7 @@ function provider.processRenderedPhotos(functionContext, exportContext)
   if progress:isCanceled() then return end
 
   progress:setCaption('Sendi myndir í R2…')
-  local ok, err = LrTasks.pcall(Snaps.rclone, settings, 'copy', stage, 'albums/' .. folder)
+  local ok, err = Snaps.rclone(settings, 'copy', stage, 'albums/' .. folder)
   if not ok then
     for _, d in ipairs(done) do d.rendition:uploadFailed('rclone: ' .. tostring(err)) end
     LrDialogs.message('Snaps: upphleðsla mistókst', tostring(err), 'critical')
@@ -146,7 +145,7 @@ function provider.processRenderedPhotos(functionContext, exportContext)
   progress:setCaption('Uppfæri albúmið…')
   local photos = publishedPhotos(collection)
   for _, d in ipairs(done) do photos[d.id] = d.photo end
-  local okJson, errJson = LrTasks.pcall(uploadAlbumJson, settings, collection:getName(), folder, photos)
+  local okJson, errJson = uploadAlbumJson(settings, collection:getName(), folder, photos)
   if not okJson then LrDialogs.message('Snaps: album.json mistókst', tostring(errJson), 'critical') end
   LrFileUtils.delete(stage)
   progress:setPortionComplete(1, 1)
@@ -158,9 +157,9 @@ function provider.deletePhotosFromPublishedCollection(settings, photoIds, delete
   for _, remoteId in ipairs(photoIds) do
     local folder, id = remoteId:match('^(.-)/([^/]+)$')
     if folder then
-      LrTasks.pcall(Snaps.rclone, settings, 'deletefile', 'albums/' .. folder .. '/full/' .. id .. '.jpg')
+      Snaps.rclone(settings, 'deletefile', 'albums/' .. folder .. '/full/' .. id .. '.jpg')
       for _, w in ipairs(Snaps.THUMBS) do
-        LrTasks.pcall(Snaps.rclone, settings, 'deletefile', 'albums/' .. folder .. '/thumb/' .. id .. '-' .. w .. '.jpg')
+        Snaps.rclone(settings, 'deletefile', 'albums/' .. folder .. '/thumb/' .. id .. '-' .. w .. '.jpg')
       end
     end
     removed[remoteId] = true
@@ -170,7 +169,8 @@ function provider.deletePhotosFromPublishedCollection(settings, photoIds, delete
     local folder = collection:getRemoteId()
     local photos = publishedPhotos(collection, removed)
     if folder and next(photos) then
-      uploadAlbumJson(settings, collection:getName(), folder, photos)
+      local ok, err = uploadAlbumJson(settings, collection:getName(), folder, photos)
+      if not ok then LrDialogs.message('Snaps: album.json mistókst', tostring(err), 'critical') end
     elseif folder then
       Snaps.rclone(settings, 'purge', 'albums/' .. folder)
     end
@@ -180,7 +180,7 @@ end
 function provider.deletePublishedCollection(settings, info)
   local folder = info.remoteId
   if folder and folder ~= '' then
-    local ok, err = LrTasks.pcall(Snaps.rclone, settings, 'purge', 'albums/' .. folder)
+    local ok, err = Snaps.rclone(settings, 'purge', 'albums/' .. folder)
     if not ok then LrDialogs.message('Snaps: gat ekki eytt albúmi', tostring(err), 'warning') end
   end
 end
@@ -190,7 +190,10 @@ function provider.renamePublishedCollection(settings, info)
   local folder = info.remoteId or (collection and collection:getRemoteId())
   if collection and folder and folder ~= '' then
     local photos = publishedPhotos(collection)
-    if next(photos) then uploadAlbumJson(settings, info.name, folder, photos) end
+    if next(photos) then
+      local ok, err = uploadAlbumJson(settings, info.name, folder, photos)
+      if not ok then LrDialogs.message('Snaps: album.json mistókst', tostring(err), 'critical') end
+    end
   end
 end
 
