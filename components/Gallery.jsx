@@ -33,13 +33,18 @@ export default function Gallery({ name, photos }) {
       else if (e.key === 'Escape') close();
       else if (e.key === '+' || e.key === '=' || e.key === ' ') { e.preventDefault(); setZoomed(z => !z); }
     };
-    const fit = () => { const r = imgRef.current?.getBoundingClientRect(); if (r?.width) setBox({ left: r.left, top: r.top, width: r.width, height: r.height }); };
+    const fit = () => fitNow();
     addEventListener('keydown', key); addEventListener('resize', fit);
     for (const d of [-1, 1]) new Image().src = photos[(index + d + count) % count].full; // preload neighbours
     return () => { removeEventListener('keydown', key); removeEventListener('resize', fit); document.body.style.overflow = ''; };
   }, [index, count, photos, step, close]);
 
-  const fitNow = () => { const r = imgRef.current?.getBoundingClientRect(); if (r?.width) setBox({ left: r.left, top: r.top, width: r.width, height: r.height }); };
+  // Landscape screens: controls sit on the photo. Portrait (phones): counter and +/× at the top of the screen, EXIF at the bottom.
+  function fitNow() {
+    if (matchMedia('(orientation: portrait)').matches) return setBox(null);
+    const r = imgRef.current?.getBoundingClientRect();
+    if (r?.width) setBox({ left: r.left, top: r.top, width: r.width, height: r.height });
+  }
   const p = index === null ? null : photos[index];
 
   return (

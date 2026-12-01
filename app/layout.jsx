@@ -13,7 +13,7 @@ export const metadata = {
     apple: '/icons/apple-touch-icon.png',
   },
 };
-export const viewport = { themeColor: '#0a0a0a' };
+export const viewport = { themeColor: '#0a0a0a', viewportFit: 'cover' };
 
 // Dark unless the visitor chose light with the theme dot (stored by grunnur.js).
 const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
