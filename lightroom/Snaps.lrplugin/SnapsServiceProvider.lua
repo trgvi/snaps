@@ -80,21 +80,7 @@ local function folderFor(collection, settings, exportSession)
   return folder
 end
 
--- Photos already on the site: remoteId → photo.
-local function publishedPhotos(collection, exclude)
-  local photos = {}
-  for _, pub in ipairs(collection:getPublishedPhotos()) do
-    local id = pub:getRemoteId()
-    if id and id ~= '' and not (exclude and exclude[id]) then photos[id] = pub:getPhoto() end
-  end
-  return photos
-end
-
-local function uploadAlbumJson(settings, title, folder, photos)
-  local dir = Snaps.freshDir('snaps-json-' .. folder)
-  Snaps.writeFile(LrPathUtils.child(dir, 'album.json'), Snaps.albumJson(title, folder, photos))
-  return Snaps.rclone(settings, 'copy', dir, 'albums/' .. folder)
-end
+local publishedPhotos, uploadAlbumJson = Snaps.publishedPhotos, Snaps.uploadAlbumJson
 
 function provider.processRenderedPhotos(functionContext, exportContext)
   local settings = exportContext.propertyTable
@@ -199,9 +185,9 @@ function provider.renamePublishedCollection(settings, info)
   end
 end
 
--- Changing the cover keyword or capture info should republish.
+-- Changing capture time republishes. The cover is set with Library → Plug-in Extras → Snaps: Nota sem forsíðu.
 function provider.metadataThatTriggersRepublish()
-  return { default = false, keywords = true, dateCreated = true }
+  return { default = false, dateCreated = true }
 end
 
 return provider

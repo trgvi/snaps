@@ -187,4 +187,20 @@ function Snaps.albumJson(title, folder, photos)
   })
 end
 
+-- Photos already on the site: remoteId → photo.
+function Snaps.publishedPhotos(collection, exclude)
+  local photos = {}
+  for _, pub in ipairs(collection:getPublishedPhotos()) do
+    local id = pub:getRemoteId()
+    if id and id ~= '' and not (exclude and exclude[id]) then photos[id] = pub:getPhoto() end
+  end
+  return photos
+end
+
+function Snaps.uploadAlbumJson(settings, title, folder, photos)
+  local dir = Snaps.freshDir('snaps-json-' .. folder)
+  Snaps.writeFile(LrPathUtils.child(dir, 'album.json'), Snaps.albumJson(title, folder, photos))
+  return Snaps.rclone(settings, 'copy', dir, 'albums/' .. folder)
+end
+
 return Snaps

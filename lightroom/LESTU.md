@@ -15,7 +15,7 @@
 - Taka mynd út: fjarlægðu hana úr safninu og ýttu á **Publish**.
 - Endurnefna safn: titillinn breytist, slóðin heldur sér.
 - Eyða safni: albúmið hverfur af vefnum.
-- Forsíða: fyrsta mynd eftir tökutíma, eða mynd með leitarorðinu `forsíða`.
+- Forsíða: veldu mynd → Library → Plug-in Extras → Snaps: Nota sem forsíðu (vefurinn uppfærist strax). Annars fyrsta mynd eftir tökutíma.
 - Röð: eftir tökutíma.
 
 Myndir: 3000 px langhlið, JPEG 90, sRGB, engin skerping, staðsetning fjarlægð.
