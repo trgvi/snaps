@@ -64,3 +64,7 @@
 .lb-btn:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 @media (max-width:640px){.lb-prev,.lb-next{display:none}.lb-exif{font-size:11px}}
 @media (orientation:portrait){.lb-ui{inset:max(var(--space-md),env(safe-area-inset-top)) var(--space-md) max(var(--space-md),env(safe-area-inset-bottom))}.lb-count{top:var(--space-sm);left:var(--space-xs)}.lb-tools{top:0;right:0}.lb-exif{left:var(--space-xs);right:var(--space-xs);bottom:var(--space-sm)}}
+
+/* iOS zooms into inputs under 16px and stays zoomed after login; keep 16px on touch screens */
+@media (pointer:coarse){.login input{font-size:16px}}
+html,body{overflow-x:clip}

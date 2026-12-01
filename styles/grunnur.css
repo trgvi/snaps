@@ -138,6 +138,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Theme Toggle — a circle in the colour of the mode you switch to */
-.theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .theme-toggle::before{content:"";width:16px;height:16px;border-radius:var(--radius-full);background:var(--foreground);transition:transform .15s}
-.theme-toggle:hover::before{transform:scale(1.15)}
+@media (hover:hover){.theme-toggle:hover::before{transform:scale(1.15)}}
