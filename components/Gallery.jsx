@@ -1,6 +1,7 @@
 'use client';
 // Album grid + lightbox. URL keeps ?mynd=N so a single photo can be linked.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Gallery({ name, photos }) {
   const [index, setIndex] = useState(null);
@@ -17,6 +18,14 @@ export default function Gallery({ name, photos }) {
   const open = i => { lastFocus.current = document.activeElement; setZoomed(false); setIndex(i); setUrl(i); };
   const close = useCallback(() => { setIndex(null); setZoomed(false); setUrl(null); lastFocus.current?.focus({ preventScroll: true }); }, []);
   const step = useCallback(d => setIndex(i => { const n = (i + d + count) % count; setUrl(n); setZoomed(false); return n; }), [count]);
+
+  const router = useRouter();
+  useEffect(() => { // Esc in the album (lightbox closed) goes back to the album list
+    if (index !== null) return;
+    const key = e => { if (e.key === 'Escape') router.push('/'); };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [index, router]);
 
   useEffect(() => { // open from ?mynd=N
     const n = Number(new URL(location.href).searchParams.get('mynd'));
