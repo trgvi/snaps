@@ -1,0 +1,32 @@
+import '../styles/grunnur.css';
+import '../styles/snaps.css';
+
+export const metadata = {
+  title: 'Snaps',
+  robots: { index: false, follow: false },
+  icons: {
+    icon: [
+      { url: '/icons/favicon-light.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' },
+      { url: '/icons/favicon-dark.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: dark)' },
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: '/icons/apple-touch-icon.png',
+  },
+};
+export const viewport = { themeColor: '#0a0a0a' };
+
+// Dark unless the visitor chose light with the theme dot (stored by grunnur.js).
+const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="is" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <link rel="stylesheet" href="https://use.typekit.net/usb7hfj.css" />
+        <script src="/grunnur.js" defer />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

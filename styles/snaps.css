@@ -1,0 +1,65 @@
+/* snaps.css — Snaps photo site on T&Co. Grunnur. Dark by default (html data-theme="dark"). */
+
+.page{padding:var(--space-2xl) var(--grid-tight-margin) var(--space-3xl);max-width:var(--grid-max-width);margin-inline:auto}
+
+/* Header: logo left, theme toggle right */
+.snaps-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-2xl)}
+.logo{display:inline-flex;align-items:center;gap:var(--space-md);text-decoration:none}
+.logo-mark{position:relative;display:inline-grid;place-items:center;width:66px;height:44px;color:var(--foreground)}
+.logo-mark svg{position:absolute;inset:0;width:66px;height:44px}
+.logo-word,.logo-url{font:400 var(--text-mono)/var(--leading-mono) var(--font-mono);letter-spacing:.04em;text-transform:uppercase}
+.logo-url{color:var(--muted-foreground)}
+.snaps-header .theme-toggle{margin-right:-14px}
+
+/* Album overview */
+.albums{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--grid-tight-gutter);row-gap:var(--space-2xl)}
+.albums a{text-decoration:none;display:block}
+.albums img,.photos img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--muted)}
+.album-meta{display:flex;gap:var(--space-md);align-items:baseline;margin-top:var(--space-md)}
+.album-name{font:500 var(--text-caption)/var(--leading-caption) var(--font-sans);letter-spacing:.01em}
+.album-count{font:400 var(--text-mono)/var(--leading-mono) var(--font-mono);color:var(--muted-foreground);text-transform:uppercase}
+/* Hover: as on the current Snaps — the photo dims slightly */
+.albums img,.photos img{transition:opacity .2s ease}
+.albums a:hover img,.photos button:hover img{opacity:.85}
+
+/* Album page */
+.album-title{font:500 var(--text-heading)/var(--leading-heading) var(--font-sans);letter-spacing:var(--tracking-heading);margin:0 0 var(--space-lg)}
+.photos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-tight-gutter)}
+.photos button{all:unset;position:relative;display:block;overflow:hidden;cursor:zoom-in}
+.photos button:focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
+
+@media (max-width:1024px){.albums,.photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.albums,.photos{grid-template-columns:minmax(0,1fr)}.page{padding-top:var(--space-lg)}.logo-url{display:none}}
+
+/* Login */
+.login{min-height:100svh;display:grid;place-items:start center;padding:clamp(96px,16vh,160px) var(--grid-tight-margin)}
+.login-box{width:min(100%,360px)}
+.login form{display:flex;gap:var(--space-xs);margin:var(--space-3xl) 0 var(--space-xl)}
+.login input{flex:1;min-width:0;background:var(--foreground);color:var(--background);border:0;border-radius:var(--radius-sm);font:400 var(--text-mono)/1 var(--font-mono);letter-spacing:.04em;padding:var(--space-sm);min-height:44px}
+.login input::placeholder{color:var(--muted-foreground)}
+.login input:focus{outline:none;box-shadow:none}
+.login input:focus-visible{outline:1px solid var(--muted-foreground);outline-offset:2px}
+.login .btn.secondary{font:400 var(--text-mono)/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;padding:var(--space-sm) var(--space-lg);background:var(--muted)}
+.login-error{font:400 var(--text-mono)/var(--leading-mono) var(--font-mono);color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.04em;margin:calc(-1 * var(--space-lg)) 0 var(--space-lg)}
+.login .theme-toggle{margin-left:-14px}
+
+/* Lightbox */
+.lightbox{position:fixed;inset:0;z-index:50;background:var(--background);display:none}
+.lightbox.open{display:block}
+.lb-stage{position:absolute;inset:var(--grid-tight-margin);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lb-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s ease;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+.lightbox.zoomed .lb-stage img{transform:scale(2);cursor:zoom-out}
+.lb-ui{position:absolute;inset:var(--grid-tight-margin);pointer-events:none} /* JS fits it to the image */
+.lb-ui > *{pointer-events:auto}
+.lb-count,.lb-exif{position:absolute;left:var(--space-lg);font:400 var(--text-mono)/var(--leading-mono) var(--font-mono);letter-spacing:.04em;text-transform:uppercase}
+.lb-count{top:var(--space-lg)}
+.lb-exif{bottom:var(--space-lg);right:var(--space-lg)}
+.lb-exif .dot{opacity:.4;padding:0 4px}
+.lb-tools{position:absolute;top:var(--space-md);right:var(--space-md);display:flex;gap:var(--space-xs)}
+.lb-btn{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;color:#fff}
+.lb-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .5))}
+.lb-prev,.lb-next{position:absolute;top:50%;translate:0 -50%;width:48px;height:96px}
+.lb-prev{left:0}.lb-next{right:0}
+.lb-prev svg,.lb-next svg{width:48px;height:48px;stroke-width:2}
+.lb-btn:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@media (max-width:640px){.lb-prev,.lb-next{display:none}.lb-exif{font-size:11px}}
