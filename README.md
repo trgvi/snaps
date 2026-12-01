@@ -11,7 +11,16 @@ Environment variables (Production + Preview):
 | `SNAPS_PASSWORD` | the shared password |
 | `SNAPS_SECRET` | any long random string (e.g. `openssl rand -hex 32`) |
 
-Changing either logs everyone out. A login lasts 30 days.
+| `R2_ACCOUNT_ID` | Cloudflare account ID |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 API token `snaps-vercel` (Object Read only, bucket `snaps`) |
+| `R2_BUCKET` | `snaps` |
+
+Changing the password or secret logs everyone out. A login lasts 30 days.
+
+## Photo storage
+If the R2 variables are set and the bucket holds `data.json`, albums and photos come from R2
+(private bucket; the site hands out signed URLs valid for a day or two). Otherwise the site uses `content/` in this repo.
+Bucket layout mirrors `content/`: `data.json`, `albums/<folder>/full/*.jpg`, `albums/<folder>/thumb/*-640.webp|*-1280.webp`.
 Fonts come from Adobe Fonts kit `usb7hfj`: add the site's domains under the Web Project in Adobe Fonts.
 
 ## How it works

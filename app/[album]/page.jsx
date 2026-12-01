@@ -5,16 +5,19 @@ import { findAlbum, thumbProps, fullSrc } from '../../lib/data';
 import { requireLogin } from '../../lib/guard';
 
 export async function generateMetadata({ params }) {
-  const a = findAlbum((await params).album);
-  return { title: a ? `${a.name} · Snaps` : 'Snaps' };
+  const hit = await findAlbum((await params).album);
+  return { title: hit ? `${hit.album.name} · Snaps` : 'Snaps' };
 }
 
 export default async function AlbumPage({ params }) {
-  const { album } = await params;
-  const a = findAlbum(album);
-  if (!a) notFound();
-  await requireLogin(`/${a.slug}`);
-  const photos = a.photos.map(p => ({ thumb: thumbProps(a, p.file), full: fullSrc(a, p.file), w: p.w, h: p.h, exif: p.exif }));
+  const { album: slug } = await params;
+  await requireLogin(`/${slug}`);
+  const hit = await findAlbum(slug);
+  if (!hit) notFound();
+  const { album: a, source } = hit;
+  const photos = await Promise.all(a.photos.map(async p => ({
+    thumb: await thumbProps(source, a, p.file), full: await fullSrc(source, a, p.file), w: p.w, h: p.h, exif: p.exif,
+  })));
   return (
     <main className="page">
       <Header />
