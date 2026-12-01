@@ -20,7 +20,7 @@ const themeScript = `try{document.documentElement.dataset.theme=localStorage.get
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="is" data-theme="dark" suppressHydrationWarning>
+    <html lang="is" data-theme="dark" data-accent="4" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="stylesheet" href="https://use.typekit.net/usb7hfj.css" />
