@@ -6,6 +6,7 @@ local LrFileUtils = import 'LrFileUtils'
 local LrPathUtils = import 'LrPathUtils'
 local LrView = import 'LrView'
 local Snaps = require 'Snaps'
+local log = Snaps.log
 local bind = LrView.bind
 
 local provider = {
@@ -70,14 +71,13 @@ local function siteLink(settings, folder)
 end
 
 -- Folder name is fixed on first publish (stored as the collection's remote id), so renaming only changes the title.
-local function folderFor(collection, settings)
+-- Recorded through the export session, as Lightroom's own publish samples do (no catalog write during export).
+local function folderFor(collection, settings, exportSession)
   local folder = collection:getRemoteId()
   if folder and folder ~= '' then return folder end
   folder = Snaps.slug(collection:getName())
-  LrApplication.activeCatalog():withWriteAccessDo('Snaps: albúmsmappa', function()
-    collection:setRemoteId(folder)
-    collection:setRemoteUrl(siteLink(settings, folder))
-  end, { timeout = 10 })
+  exportSession:recordRemoteCollectionId(folder)
+  exportSession:recordRemoteCollectionUrl(siteLink(settings, folder))
   return folder
 end
 
@@ -102,7 +102,8 @@ function provider.processRenderedPhotos(functionContext, exportContext)
   local collection = exportContext.publishedCollection
   local count = exportContext.exportSession:countRenditions()
   local progress = exportContext:configureProgress { title = 'Sendi á Snaps: ' .. collection:getName() }
-  local folder = folderFor(collection, settings)
+  log:info('publish start', collection:getName(), count)
+  local folder = folderFor(collection, settings, exportContext.exportSession)
   local stage = Snaps.freshDir('snaps-' .. folder)
   local fullDir, thumbDir = LrPathUtils.child(stage, 'full'), LrPathUtils.child(stage, 'thumb')
   LrFileUtils.createAllDirectories(fullDir)
@@ -129,6 +130,7 @@ function provider.processRenderedPhotos(functionContext, exportContext)
   end
   if progress:isCanceled() then return end
 
+  log:info('rendered', #done)
   progress:setCaption('Sendi myndir í R2…')
   local ok, err = Snaps.rclone(settings, 'copy', stage, 'albums/' .. folder)
   if not ok then
@@ -142,6 +144,7 @@ function provider.processRenderedPhotos(functionContext, exportContext)
     d.rendition:recordPublishedPhotoUrl(link)
   end
 
+  log:info('uploaded', folder)
   progress:setCaption('Uppfæri albúmið…')
   local photos = publishedPhotos(collection)
   for _, d in ipairs(done) do photos[d.id] = d.photo end

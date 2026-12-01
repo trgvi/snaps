@@ -4,7 +4,12 @@ local LrTasks = import 'LrTasks'
 local LrFileUtils = import 'LrFileUtils'
 local LrPathUtils = import 'LrPathUtils'
 
+local LrLogger = import 'LrLogger'
+
 local Snaps = {}
+-- Log: ~/Documents/LrClassicLogs/Snaps.log
+Snaps.log = LrLogger('Snaps')
+Snaps.log:enable('logfile')
 Snaps.LONG_EDGE = 3000
 Snaps.THUMBS = { 640, 1280 }
 
@@ -112,10 +117,12 @@ Snaps.quote = q
 -- Run a shell command. Returns true, or false and the error text (no pcall needed: Lightroom cannot yield inside pcall).
 function Snaps.run(cmd)
   local log = LrFileUtils.chooseUniqueFileName(LrPathUtils.child(LrPathUtils.getStandardFilePath('temp'), 'snaps-log.txt'))
+  Snaps.log:info('run', cmd:sub(1, 300))
   local status = LrTasks.execute(cmd .. ' > ' .. q(log) .. ' 2>&1')
   local out = LrFileUtils.exists(log) and (LrFileUtils.readFile(log) or '') or ''
   LrFileUtils.delete(log)
   if status ~= 0 then
+    Snaps.log:error('failed', status, out:sub(-600))
     return false, 'Skipun mistókst (' .. tostring(status) .. '):\n' .. cmd:sub(1, 200) .. '\n' .. out:sub(-600)
   end
   return true
