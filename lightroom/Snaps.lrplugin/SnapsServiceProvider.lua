@@ -39,9 +39,7 @@ function provider.updateExportSettings(s)
   s.LR_size_maxWidth = Snaps.LONG_EDGE
   s.LR_size_units = 'pixels'
   s.LR_size_resolution = 144
-  s.LR_outputSharpeningOn = true
-  s.LR_outputSharpeningMedia = 'screen'
-  s.LR_outputSharpeningLevel = 2
+  s.LR_outputSharpeningOn = false
   s.LR_removeLocationMetadata = true
   s.LR_removeFaceMetadata = true
   s.LR_embeddedMetadataOption = 'allExceptCameraRawInfo'
@@ -59,7 +57,7 @@ function provider.sectionsForTopOfDialog(f, p)
       f:row { f:static_text { title = 'Vefur', width = 90 }, f:edit_field { value = bind 'siteUrl', width_in_chars = 40 } },
       f:row { f:static_text { title = 'rclone', width = 90 }, f:edit_field { value = bind 'rclonePath', width_in_chars = 40 } },
       f:row { f:static_text { title = 'Fata', width = 90 }, f:edit_field { value = bind 'remote', width_in_chars = 40 } },
-      f:static_text { title = 'Myndir fara út 3000 px, JPEG 85, sRGB, án staðsetningar. Hvert safn er albúm. '
+      f:static_text { title = 'Myndir fara út 3000 px, JPEG 85, sRGB, án skerpingar og án staðsetningar. Hvert safn er albúm. '
         .. 'Röð mynda fylgir tökutíma. Forsíða: fyrsta myndin, eða mynd með leitarorðinu „forsíða“.',
         wrap = true, width_in_chars = 56 },
     },

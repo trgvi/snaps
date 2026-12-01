@@ -18,5 +18,5 @@
 - Forsíða: fyrsta mynd eftir tökutíma, eða mynd með leitarorðinu `forsíða`.
 - Röð: eftir tökutíma.
 
-Myndir: 3000 px langhlið, JPEG 85, sRGB, Sharpen for Screen, staðsetning fjarlægð.
+Myndir: 3000 px langhlið, JPEG 85, sRGB, engin skerping, staðsetning fjarlægð.
 Smámyndir 640 og 1280 px eru búnar til með `sips` (innbyggt í macOS).
