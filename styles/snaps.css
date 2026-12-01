@@ -46,6 +46,7 @@
 /* Lightbox */
 .lightbox{position:fixed;inset:0;z-index:50;background:var(--background);display:none}
 .lightbox.open{display:block}
+.lightbox:focus{outline:none}
 .lb-stage{position:absolute;inset:var(--grid-tight-margin);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .lb-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s ease;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
 .lightbox.zoomed .lb-stage img{transform:scale(2);cursor:zoom-out}

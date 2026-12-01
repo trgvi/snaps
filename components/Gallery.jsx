@@ -6,7 +6,7 @@ export default function Gallery({ name, photos }) {
   const [index, setIndex] = useState(null);
   const [zoomed, setZoomed] = useState(false);
   const [box, setBox] = useState(null);
-  const imgRef = useRef(null), closeRef = useRef(null), lastFocus = useRef(null), touchX = useRef(null);
+  const imgRef = useRef(null), closeRef = useRef(null), dialogRef = useRef(null), lastFocus = useRef(null), touchX = useRef(null);
   const count = photos.length;
 
   const setUrl = i => {
@@ -26,7 +26,7 @@ export default function Gallery({ name, photos }) {
   useEffect(() => {
     if (index === null) return;
     document.body.style.overflow = 'hidden';
-    closeRef.current?.focus({ preventScroll: true });
+    dialogRef.current?.focus({ preventScroll: true }); // focus the dialog, not a button, so no focus ring shows
     const key = e => {
       if (e.key === 'ArrowRight') step(1);
       else if (e.key === 'ArrowLeft') step(-1);
@@ -60,7 +60,7 @@ export default function Gallery({ name, photos }) {
       </ul>
 
       {p && (
-        <div className={`lightbox open${zoomed ? ' zoomed' : ''}`} role="dialog" aria-modal="true" aria-label="Myndaskoðari"
+        <div ref={dialogRef} tabIndex={-1} className={`lightbox open${zoomed ? ' zoomed' : ''}`} role="dialog" aria-modal="true" aria-label="Myndaskoðari"
           onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
           onTouchEnd={e => { if (touchX.current === null || zoomed) return; const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); touchX.current = null; }}>
           <div className="lb-stage" onClick={e => { if (e.target === e.currentTarget) close(); }}>
