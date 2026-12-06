@@ -15,9 +15,8 @@ export default async function AlbumPage({ params }) {
   const hit = await findAlbum(slug);
   if (!hit) notFound();
   const { album: a, source } = hit;
-  // The cover opens the album; the rest follow capture time.
-  const ordered = [...a.photos].sort((x, y) => (y.file === a.cover) - (x.file === a.cover));
-  const photos = await Promise.all(ordered.map(async p => ({
+  // Photos follow capture time; the cover only shows on the album overview.
+  const photos = await Promise.all(a.photos.map(async p => ({
     thumb: await thumbProps(source, a, p.file), full: await fullSrc(source, a, p.file), w: p.w, h: p.h, exif: p.exif,
   })));
   return (
