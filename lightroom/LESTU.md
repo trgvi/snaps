@@ -4,7 +4,7 @@
 1. Afritaðu `Snaps.lrplugin` á fastan stað, t.d. `~/Documents/Lightroom/Snaps.lrplugin`.
 2. Lightroom Classic → **File → Plug-in Manager → Add** → veldu `Snaps.lrplugin` → **Done**.
 3. Í Library: vinstra megin undir **Publish Services** → **Snaps: Set Up…**
-   - Vefur: `https://snaps-tawny.vercel.app`
+   - Vefur: `https://tryggvihilmars.com/snaps`
    - rclone: `/usr/local/bin/rclone`
    - Fata: `r2:snaps`
    → **Save**.

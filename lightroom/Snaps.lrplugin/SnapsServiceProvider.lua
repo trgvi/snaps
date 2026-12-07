@@ -24,7 +24,7 @@ local provider = {
   exportPresetFields = {
     { key = 'rclonePath', default = '/usr/local/bin/rclone' },
     { key = 'remote', default = 'r2:snaps' },
-    { key = 'siteUrl', default = 'https://snaps-tawny.vercel.app' },
+    { key = 'siteUrl', default = 'https://tryggvihilmars.com/snaps' },
   },
 }
 

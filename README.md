@@ -1,7 +1,7 @@
 # Snaps
 
 Photo albums for T&Co. — Next.js on Vercel, styled with Grunnur (T&Co. design system).
-Live: https://snaps.vercel.app · later https://snaps.tryggvihilmars.com
+Live: https://tryggvihilmars.com/snaps (rewritten from the tryggvihilmars project to this one, basePath /snaps)
 
 ## Vercel setup
 Environment variables (Production + Preview):
